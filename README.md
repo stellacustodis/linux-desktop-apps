@@ -16,3 +16,8 @@ AppArmor 프로필을 함께 설치하므로, 설치 후 바로 Chromium 샌드�
 - 이 저장소는 Notion, Meta(Instagram)와 관계없는 비공식 프로젝트입니다.
 - Notion 앱은 Notion의 저작물이라 이 저장소에 넣지 않았습니다. 설치 파일은 각자 공식 사이트에서 받아 빌드하고,
   빌드한 `.deb`는 다른 사람에게 배포하지 마세요.
+
+## 라이선스
+
+이 저장소의 스크립트와 코드는 [MIT 라이선스](LICENSE)를 따릅니다.
+Notion 앱, Electron/Chromium, Instagram 상표와 아이콘은 각 권리자의 라이선스를 따릅니다.
