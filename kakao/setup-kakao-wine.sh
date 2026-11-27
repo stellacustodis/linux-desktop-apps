@@ -92,6 +92,26 @@ if [[ "$INSTALL_LAUNCHER" == 1 ]]; then
     sed -i "s|^Exec=.*|Exec=$HOME/.local/bin/kakaotalk|" "$f"
     echo "  메뉴 항목 수정: $f"
   done < <(grep -rlE '^Name=(카카오톡|KakaoTalk)$' --include='*.desktop' "$HOME/.local/share/applications/wine" 2>/dev/null || true)
+
+  log "6. 이미지 붙여넣기 도우미 (로그인 시 자동 실행)"
+  if /usr/bin/python3 -c "import gi; gi.require_version('Gtk','3.0')" 2>/dev/null; then
+    install -m 755 "$HERE/clipboard-image-bridge.py" "$HOME/.local/bin/clipboard-image-bridge"
+    mkdir -p "$HOME/.config/autostart"
+    cat > "$HOME/.config/autostart/clipboard-image-bridge.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Clipboard image bridge (Wine)
+Comment=복사한 이미지를 Wine 앱에 붙여넣을 수 있게 BMP 형식도 제공
+Exec=$HOME/.local/bin/clipboard-image-bridge
+X-GNOME-Autostart-enabled=true
+NoDisplay=true
+EOF
+    pkill -f clipboard-image-bridge 2>/dev/null || true
+    setsid "$HOME/.local/bin/clipboard-image-bridge" >/dev/null 2>&1 &
+    echo "  설치·실행: ~/.local/bin/clipboard-image-bridge"
+  else
+    echo "⚠ python3-gi(GTK3) 없음 → 이미지 붙여넣기 도우미를 건너뜁니다 (sudo apt install python3-gi gir1.2-gtk-3.0)"
+  fi
 fi
 
 log "완료"

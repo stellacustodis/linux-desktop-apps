@@ -4,5 +4,9 @@ export WINEPREFIX="${WINEPREFIX:-$HOME/.wine-kakao}"
 export LANG=ko_KR.UTF-8 LC_ALL=ko_KR.UTF-8      # en_US로 돌리면 한글이 깨지고 입력이 안 됨
 export XMODIFIERS=@im=ibus GTK_IM_MODULE=ibus QT_IM_MODULE=ibus
 export WINEDEBUG=-all
+# 이미지 붙여넣기용 클립보드 도우미 (로그인 자동 실행이 꺼져 있어도 동작하도록)
+if command -v clipboard-image-bridge >/dev/null && ! pgrep -f clipboard-image-bridge >/dev/null; then
+  setsid clipboard-image-bridge >/dev/null 2>&1 &
+fi
 cd "$WINEPREFIX/drive_c/Program Files/Kakao/KakaoTalk" || exit 1
 exec wine KakaoTalk.exe "$@"

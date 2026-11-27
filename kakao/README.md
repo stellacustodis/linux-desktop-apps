@@ -9,13 +9,14 @@ Windows용 카카오톡을 Wine으로 쓸 때 생기는 문제를 한 번에 고
 | 한글 입력이 안 됨 | 영어 로케일에서 입력한 한글이 잘못된 인코딩으로 변환됨 | 한국어 로케일 + ibus 연동으로 실행 |
 | 글씨가 매우 작음 (HiDPI) | GNOME이 X 앱을 원래 해상도로 그리는데 Wine은 96 DPI | Wine DPI를 화면 배율에 맞춤 |
 | 이모지가 네모로 나옴 | Wine은 컬러 이모지 글꼴을 못 그리고, 😊 같은 U+10000 이상 문자는 대체 글꼴로 넘기지 못함 | 흑백 이모지 글꼴(Symbola)을 나눔고딕 안에 합쳐서 설치 |
+| 이미지 붙여넣기가 안 됨 | 스크린샷·브라우저는 이미지를 PNG로만 복사하는데, Wine은 PNG를 표준 비트맵(CF_DIB)으로 바꾸지 않음 | 이미지가 복사되면 BMP 형식도 함께 올리는 클립보드 도우미 실행 (Wine은 BMP를 CF_DIB로 변환) |
 
 Ubuntu 26.04, Wine 10.0, ibus-hangul에서 확인했습니다.
 
 ## 1. 준비
 
 ```bash
-sudo apt install wine winetricks fonts-nanum fonts-symbola python3-fonttools ibus-hangul
+sudo apt install wine winetricks fonts-nanum fonts-symbola python3-fonttools ibus-hangul python3-gi gir1.2-gtk-3.0
 ```
 
 `locale -a`에 `ko_KR.utf8`이 없으면 `sudo locale-gen ko_KR.UTF-8`을 실행합니다.
@@ -61,6 +62,9 @@ DPI=160 ./setup-kakao-wine.sh
   `NanumGothic-emoji.ttf`, `NanumGothicBold-emoji.ttf`(나눔고딕 + Symbola 이모지)
 - **`~/.local/bin/kakaotalk`**: 한국어 로케일과 ibus로 카카오톡을 실행하는 스크립트
 - **앱 메뉴 항목**: Wine이 만든 `카카오톡.desktop`이 위 실행기를 쓰도록 수정 (원본은 `.bak`으로 보관)
+- **`~/.local/bin/clipboard-image-bridge`**: 이미지 붙여넣기용 클립보드 도우미.
+  `~/.config/autostart/clipboard-image-bridge.desktop`으로 로그인 시 자동 실행되고, 실행기도 꺼져 있으면 켭니다.
+  끄려면 이 autostart 파일을 지우면 됩니다.
 
 시스템 글꼴과 시스템 Wine 설정은 건드리지 않습니다.
 
@@ -78,3 +82,4 @@ DPI=160 ./setup-kakao-wine.sh
 | `kakaotalk` | 실행기 |
 | `make-emoji-font.py` | 나눔고딕에 Symbola 이모지를 합친 글꼴 생성 |
 | `make-segoe-emoji.py` | Symbola를 `Segoe UI Emoji`/`Segoe UI Symbol` 이름으로 복사 |
+| `clipboard-image-bridge.py` | 복사한 이미지를 BMP 형식으로도 제공하는 클립보드 도우미 |
